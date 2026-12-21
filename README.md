@@ -1,2 +1,84 @@
-# bing-search-api-alternatives
-Bing Search API alternatives (2026): Bing v7 retired Aug 11, 2025. Brave, TinySearch, You.com, Exa and SerpApi mapped to the old parameters, from their docs. Author works at TinyFish.
+# Bing Search API alternatives (2026)
+
+Microsoft retired the Bing Search APIs on August 11, 2025, and existing instances were decommissioned completely, so code that calls `api.bing.microsoft.com/v7.0/search` needs a new provider. Microsoft's suggested path, Grounding with Bing Search, is a tool inside Azure AI Agents that does not return raw results to developers. If your app or agent needs ranked results as JSON, the main alternatives are Brave Search API, TinySearch (TinyFish), You.com, Exa, and SerpApi (which also returns Bing's own results page as JSON). This page maps the old Bing v7 parameters to each one.
+
+> Disclosure: written by Keith Zhai, who works at TinyFish, maker of TinySearch (one of the APIs below). Every cell paraphrases the provider's own docs (linked), read Dec 21, 2026. Prices and usage limits are left out on purpose because they change often; check each provider's pricing page. Vendors are welcome to open an issue or PR to correct their row.
+
+## What Microsoft said
+
+- [Retirement notice](https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement): Bing Search APIs retired on August 11, 2025; existing instances decommissioned, no new sign-ups. Microsoft points customers to Grounding with Bing Search as part of Azure AI Agents.
+- [Grounding with Bing Search](https://learn.microsoft.com/en-us/azure/foundry-classic/agents/how-to/tools-classic/bing-grounding): the agent decides when to search and the model uses the returned chunks. Microsoft's docs say developers and end users don't get the raw content, and that your interface must display the website URLs and the Bing search query URLs it returns. The same page says Agents (classic) will be retired on March 31, 2027.
+
+So if your code read `webPages.value` and did its own ranking, filtering or display, you need a search API that returns results, not a grounding tool.
+
+## Bing v7 parameters, mapped
+
+The old endpoint's parameters are documented in Microsoft's [archived query parameter reference](https://learn.microsoft.com/cs-cz/previous-versions/bing/search-apis/bing-web-search/reference/query-parameters).
+
+| Bing v7 | [Brave Search API](https://api-dashboard.search.brave.com/app/documentation/web-search/query) | [TinySearch (TinyFish)](https://docs.tinyfish.ai/tinysearch/api/search) | [You.com](https://you.com/docs/api-reference/search/v1-search) | [Exa](https://exa.ai/docs/reference/search) | [SerpApi, Bing engine](https://serpapi.com/bing-search-api) |
+|---|---|---|---|---|---|
+| `q` | `q` | `query` | `query` | `query` | `q` |
+| `count` (max 50) | `count` (max 20) | Not covered on the linked page (paged results) | `count` (1 to 100) | `numResults` (1 to 100) | Not covered on the linked page |
+| `offset` | `offset` (page index, max 9) | `page` (zero-based, max 10) | `offset` (0 to 9) | Not covered on the linked page | `first` |
+| `mkt` / `cc` | `country` | `location` (country code) | `country` | `userLocation` | `mkt` / `cc` |
+| `setLang` | `search_lang` | `language` | `language` | Not covered on the linked page | Not covered on the linked page |
+| `freshness` (Day, Week, Month, or a date range) | `freshness` (pd, pw, pm, py, or a range) | `recency_minutes`, or `after_date` / `before_date` | `freshness` (day, week, month, year, or a range) | `startPublishedDate` / `endPublishedDate` | `filters` (date range) |
+| `site:` in `q` | `site:` in `q` | `include_domains` / `exclude_domains` | Operators in `query` | `includeDomains` / `excludeDomains` | `site:` in `q` |
+| `safeSearch` | `safesearch` | Not covered on the linked page | `safesearch` | `moderation` | `safeSearch` |
+| `responseFilter=News` | Not covered on the linked page | `domain_type=news` | Web and news results | `category` news | Not covered on the linked page |
+
+## What else each one gives you
+
+| API | Index | Page text | MCP server |
+|---|---|---|---|
+| [Brave Search API](https://brave.com/search/api/) | Brave's own independent index | Description plus extra snippets; LLM Context endpoint for passages | [brave/brave-search-mcp-server](https://github.com/brave/brave-search-mcp-server) (run it yourself) |
+| [TinySearch (TinyFish)](https://docs.tinyfish.ai/tinysearch/api/search) | Web, news (publisher, date), research papers (authors, venue, year, citations) | Snippet per result; full text from a separate TinyFetch call | agent.tinyfish.ai/mcp |
+| [You.com](https://you.com/docs/api-reference/search/v1-search) | Web and news | Highlights, or the full page as Markdown or HTML, in the same call | api.you.com/mcp |
+| [Exa](https://exa.ai/docs/reference/search) | Search modes via `type` (default auto); categories such as news, company, people | Text, highlights or summary in the same call | mcp.exa.ai/mcp |
+| [SerpApi](https://serpapi.com/bing-search-api) | Bing's results page (and Google and other engines) as JSON | Titles, links, snippets | mcp.serpapi.com/mcp |
+
+## Moving a Bing call
+
+```python
+import os, requests
+
+# Before: Bing Web Search v7 (retired Aug 11, 2025)
+# requests.get("https://api.bing.microsoft.com/v7.0/search",
+#              headers={"Ocp-Apim-Subscription-Key": KEY},
+#              params={"q": "EU AI Act guidance", "mkt": "en-GB", "freshness": "Week"})
+
+# After: TinySearch
+r = requests.get(
+    "https://api.search.tinyfish.ai",
+    headers={"X-API-Key": os.environ["TINYFISH_API_KEY"]},
+    params={"query": "EU AI Act guidance", "location": "GB", "language": "en",
+            "recency_minutes": 7 * 24 * 60},
+)
+for hit in r.json()["results"]:
+    print(hit["position"], hit["title"], hit["url"])
+
+# After: Brave Search API
+r = requests.get(
+    "https://api.search.brave.com/res/v1/web/search",
+    headers={"X-Subscription-Token": os.environ["BRAVE_API_KEY"]},
+    params={"q": "EU AI Act guidance", "country": "GB", "freshness": "pw"},
+)
+```
+
+## Which one should you pick?
+
+- You want the closest drop-in for a web app (country, language, safe search, paging): Brave or You.com.
+- You are feeding an AI agent that picks results before reading them, or need news and research-paper modes: TinySearch.
+- You want page text in the same call: You.com or Exa.
+- You specifically need Bing's own results: SerpApi's Bing engine.
+- You are already building on Azure AI Agents and are fine without raw results: Grounding with Bing Search.
+
+Run 20 of your real queries through two candidates before you switch; rankings differ by topic and market.
+
+## Related
+
+- Google Custom Search JSON API alternatives: [KeithZhai/google-custom-search-api-alternatives](https://github.com/KeithZhai/google-custom-search-api-alternatives)
+- Tavily alternatives: [KeithZhai/tavily-alternatives](https://github.com/KeithZhai/tavily-alternatives)
+- Sourced feature matrix of 10 search APIs: [KeithZhai/web-search-apis-for-agents](https://github.com/KeithZhai/web-search-apis-for-agents)
+
+License: CC BY 4.0. Corrections welcome as issues or pull requests.
