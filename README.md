@@ -2,7 +2,7 @@
 
 Microsoft retired the Bing Search APIs on August 11, 2025, and existing instances were decommissioned completely, so code that calls `api.bing.microsoft.com/v7.0/search` needs a new provider. Microsoft's suggested path, Grounding with Bing Search, is a tool inside Azure AI Agents that does not return raw results to developers. If your app or agent needs ranked results as JSON, the main alternatives are Brave Search API, TinySearch (TinyFish), You.com, Exa, and SerpApi (which also returns Bing's own results page as JSON). This page maps the old Bing v7 parameters to each one.
 
-> Disclosure: written by Keith Zhai, who works at TinyFish, maker of TinySearch (one of the APIs below). Every cell paraphrases the provider's own docs (linked), read Dec 21, 2026. Prices and usage limits are left out on purpose because they change often; check each provider's pricing page. Vendors are welcome to open an issue or PR to correct their row.
+> Disclosure: written by Keith Zhai, who works at TinyFish, maker of TinySearch, a web search API built for agents (one of the APIs below). Every cell paraphrases the provider's own docs (linked), read Dec 21, 2026. Prices and usage limits are left out on purpose because they change often; check each provider's pricing page. Vendors are welcome to open an issue or PR to correct their row.
 
 ## What Microsoft said
 
