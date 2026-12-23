@@ -25,7 +25,7 @@ The old endpoint's parameters are documented in Microsoft's [archived query para
 | `freshness` (Day, Week, Month, or a date range) | `freshness` (pd, pw, pm, py, or a range) | `recency_minutes`, or `after_date` / `before_date` | `freshness` (day, week, month, year, or a range) | `startPublishedDate` / `endPublishedDate` | `filters` (date range) |
 | `site:` in `q` | `site:` in `q` | `include_domains` / `exclude_domains` | Operators in `query` | `includeDomains` / `excludeDomains` | `site:` in `q` |
 | `safeSearch` | `safesearch` | Not covered on the linked page | `safesearch` | `moderation` | `safeSearch` |
-| `responseFilter=News` | Not covered on the linked page | `domain_type=news` | Web and news results | `category` news | Not covered on the linked page |
+| `responseFilter=News` | Not covered on the linked page | `domain_type=news` | Web and news results | `category` news (marked legacy) | Not covered on the linked page |
 
 ## What else each one gives you
 
