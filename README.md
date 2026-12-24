@@ -32,7 +32,7 @@ The old endpoint's parameters are documented in Microsoft's [archived query para
 | API | Index | Page text | MCP server |
 |---|---|---|---|
 | [Brave Search API](https://brave.com/search/api/) | Brave's own independent index | Description plus extra snippets; LLM Context endpoint for passages | [brave/brave-search-mcp-server](https://github.com/brave/brave-search-mcp-server) (run it yourself) |
-| [TinySearch (TinyFish)](https://docs.tinyfish.ai/tinysearch/api/search) | Web, news (publisher, date), research papers (authors, venue, year, citations) | Snippet per result; page content per result with the optional `fetch` parameter (off by default; [OpenAPI](https://agent.tinyfish.ai/v1/openapi/search)), or a separate TinyFetch call | agent.tinyfish.ai/mcp |
+| [TinySearch (TinyFish)](https://docs.tinyfish.ai/tinysearch/api/search) | Web, news (publisher, date), research papers (authors, venue, year, citations) | Snippet per result; page content per result with the optional `fetch` parameter (off by default; [docs](https://docs.tinyfish.ai/tinysearch/how-to/search-with-content)), or a separate TinyFetch call | agent.tinyfish.ai/mcp |
 | [You.com](https://you.com/docs/api-reference/search/v1-search) | Web and news | Highlights, or the full page as Markdown or HTML, in the same call | api.you.com/mcp |
 | [Exa](https://exa.ai/docs/reference/search) | Search modes via `type` (default auto); categories such as news, company, people | Text, highlights or summary in the same call | mcp.exa.ai/mcp |
 | [SerpApi](https://serpapi.com/bing-search-api) | Bing's results page (and Google and other engines) as JSON | Titles, links, snippets | mcp.serpapi.com/mcp |
